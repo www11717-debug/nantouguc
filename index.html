@@ -182,10 +182,12 @@ nav.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba
 .spot-photo-tip{color:var(--primary)}
 .amap-jump-link{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#366899;text-decoration:none;align-self:flex-start}
 .spot-modal-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:2px}
+.spot-modal-photos.single-photo{grid-template-columns:1fr}
 .spot-modal-photos:empty{display:none}
 .spot-photo-item{background:#fff;border-radius:10px;overflow:hidden;border:1px solid rgba(227,225,214,.8)}
 .spot-photo-item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.spot-photo-cap{font-size:10px;color:var(--muted);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot-modal-photos.single-photo .spot-photo-item img{aspect-ratio:auto;max-height:280px;object-fit:contain;background:#FAF9F5}
+.spot-photo-cap{font-size:10px;color:var(--muted);padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spot-modal-footer{margin-top:18px}
 
 .modal-close{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-size:22px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -204,7 +206,7 @@ nav.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba
 .gps-error-card{background:#FBF9F4;border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:12px;display:none}
 .gps-error-card h4{margin:0 0 4px;font-size:14px}.gps-error-card p{margin:0 0 10px;font-size:12px;color:var(--muted)}
 .center-art-box{width:168px;height:132px;margin:10px auto 16px;display:flex;align-items:center;justify-content:center}
-.pet-info-box{background:var(--soft);border-radius:14px;padding:15px 16px;font-size:13px;line-height:1.7;margin-bottom:16px}
+.pet-gentle-box{margin:14px 0 16px;padding:2px 2px 0}
 .poster-preview-img{width:100%;border-radius:16px;box-shadow:0 8px 24px rgba(48,62,53,.12);margin:10px 0 12px;display:block;border:1px solid var(--border)}
 
 .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-16px);background:rgba(48,62,53,.94);color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
@@ -384,11 +386,20 @@ nav.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba
 <div class="modal" id="pet-modal" onclick="if(event.target===this)closeModal('pet-modal')">
   <div class="panel spot-panel">
     <button class="modal-close" onclick="closeModal('pet-modal')">×</button>
-    <div class="spot-modal-header"><span class="spot-modal-eyebrow">CITY NEIGHBORS / 古城萌宠</span><h3 class="spot-modal-title" id="petModalTitle"></h3></div>
-    <div class="center-art-box" data-art="cat" style="width:190px;height:140px;margin:16px auto"></div>
-    <div class="pet-info-box" id="petModalDesc"></div>
-    <p class="editorial-title" style="font-size:21px;margin:0 0 8px">请把温柔，也留在古城。</p>
-    <p style="font-size:13px;margin:0 0 18px;line-height:1.7">轻声互动，不追赶，不随意抱起。请勿随意投喂人类零食。</p>
+    <div class="spot-modal-header"><span class="spot-modal-eyebrow" id="petModalEyebrow">CITY NEIGHBORS / 古城萌宠</span><h3 class="spot-modal-title" id="petModalTitle"></h3></div>
+    <div class="spot-modal-center-art" data-art="cat"></div>
+    <div class="spot-modal-content-box">
+      <div class="spot-meta-row" id="petModalMetaRow"></div>
+      <p class="spot-modal-desc" id="petModalDesc"></p>
+      <div class="spot-reason-line" id="petModalExtra" style="display:none"></div>
+      <div class="spot-photo-tip" id="petModalTip" style="display:none"></div>
+      <a class="amap-jump-link" id="petModalAmapLink" target="_blank" rel="noopener noreferrer" style="display:none">在高德地图中打开 ↗</a>
+      <div class="spot-modal-photos single-photo" id="petModalPhotos"></div>
+    </div>
+    <div class="pet-gentle-box">
+      <p class="editorial-title" style="font-size:21px;margin:0 0 6px">请把温柔，也留在古城。</p>
+      <p style="font-size:13px;margin:0;line-height:1.7;color:var(--muted)">轻声互动，不追赶，不随意抱起。请勿随意投喂人类零食。</p>
+    </div>
     <button class="btn-primary" onclick="closeModal('pet-modal')">回到探索地图</button>
   </div>
 </div>
@@ -604,7 +615,7 @@ function optimizeAndRouteSpots(waypoints, startPt, endPt) {
   return { orderedWaypoints: ordered, fullList, polylinePts, meters: Math.round(totalDist * 9.85) };
 }
 
-// 3. 基础美术与 56 处新 PDF 点位数据
+// 3. 基础美术与 56 处点位数据
 const colors = { shop:"#5B87A8", food:"#C89242", study:"#B75C42", photo:"#52694E", custom:"#B75C42", gate:"#303E35" };
 const catNames = { shop:"购物", food:"美食", study:"研学", photo:"打卡", custom:"自选", gate:"出入口" };
 const groupTitles = { shop:"GROUP 01 · 购物", food:"GROUP 02 · 美食", study:"GROUP 03 · 研学", photo:"GROUP 04 · 打卡" };
@@ -716,15 +727,200 @@ const facilities = [
   { id:"M2", type:"medical", name:"中区红十字便民医疗站", lng:113.92225, lat:22.54445, info:"中山东街中段，提供外伤清创包扎与应急求助。" }
 ].map(f => ({ ...f, ...gcj02ToMap(f.lng, f.lat) }));
 
+// 古城萌宠与猫狗主题空间（基于《南头古城 · 宠物文化资料汇编》）
 const pets = [
-  { id:"P1", kind:"cat", name:"花花（橘白猫）", icon:"🐱", lng:113.92060, lat:22.54265, tag:"南街老树下", desc:"性格温顺亲人，喜欢在南门古树花坛晒太阳，最享受被轻轻挠下巴。" },
-  { id:"P2", kind:"dog", name:"元宝（柴犬）", icon:"🐶", lng:113.92065, lat:22.54535, tag:"春景北街店长", desc:"春景北街的迎宾柴柴，性格活泼热情，常乖乖趴在门口看往来游客。" },
-  { id:"P3", kind:"cat", name:"黑脸（奶牛猫）", icon:"🐱", lng:113.92245, lat:22.54455, tag:"祠堂巡逻官", desc:"文氏祠堂附近的原住民猫咪，矫健灵敏，常常在高墙和青瓦檐上漫步。" },
-  { id:"P4", kind:"dog", name:"旺财（柯基）", icon:"🐶", lng:113.91950, lat:22.54430, tag:"西街迎宾", desc:"中山西街附近的短腿柯基，走起路来屁股一扭一扭，极具亲和力。" },
-  { id:"P5", kind:"cat", name:"团子（英短蓝猫）", icon:"🐱", lng:113.92145, lat:22.54545, tag:"北街打盹王", desc:"安静的店猫，常在临街窗台晒太阳睡懒觉，不吵不闹特别治愈。" },
-  { id:"P6", kind:"dog", name:"可乐（泰迪犬）", icon:"🐶", lng:113.92310, lat:22.54415, tag:"东街交际花", desc:"东街主理人收养的泰迪，穿戴时尚小背心，喜欢和游客打招呼。" },
-  { id:"P7", kind:"cat", name:"阿咪（三花猫）", icon:"🐱", lng:113.91960, lat:22.54510, tag:"春景街守护者", desc:"春景街小巷门口的小三花，眼神灵动特别上镜，对逗猫棒毫无抵抗力。" },
-  { id:"P8", kind:"dog", name:"皮皮（金毛犬）", icon:"🐶", lng:113.92125, lat:22.54335, tag:"广场暖男", desc:"乐平街广场旁的大金毛，性情温厚敦实，常趴在长椅旁陪游客乘凉。" }
+  {
+    id:"PS1", eyebrow:"CAT & DOG SPACE / 猫狗主题空间", kind:"门店",
+    name:"Mdog Café 小狗学堂·猫狗咖·长毛腊肠（南头古城店）",
+    amapName:"Mdog Café小狗学堂·猫狗咖·长毛腊肠(南头古城店)",
+    tag:"南头古城春景北街 23 号后面 101",
+    hours:"12:00–21:00（腾讯地图记工作日 12:00–20:30，以现场为准）",
+    price:"人均 ¥41–100（腾讯地图 ¥86）",
+    phone:"18127093120",
+    lng:113.920327, lat:22.544447, approx:false,
+    desc:"古城内唯一明确收录的猫狗主题门店，韩系奶油风三层独栋（米白配浅蓝）。一楼为咖啡购物区＋户外超大狗狗操场（宠物友好，免费开放，可带自家毛孩）；二楼暂未开放；三楼为驻店小狗专属互动区（出于安全严禁携带自家宠物入场）。",
+    extra:"🐾 驻店犬种：以小型犬为主，长毛腊肠数量最多，另有雪纳瑞、意大利灵缇、豆柴、马尔济斯、马尔泰、边境牧羊犬、查理王小猎犬、约克夏、西高地白梗等。招牌饮品有话梅气泡美式、红茶/乌龙鸳鸯拿铁、橙c冰美等。",
+    tip:"🚇 交通：地铁 12 号线「中山公园站」D 出口。",
+    photo:""
+  },
+  {
+    id:"PS2", eyebrow:"CAT & DOG SPACE / 猫狗主题空间", kind:"门店",
+    name:"喵王府·喵咖·游戏（南头古城店）",
+    amapName:"喵王府·喵咖·游戏(南头古城店)",
+    tag:"南头古城西集春景街 56 号（南街拱门大猫雕像内进）",
+    hours:"10:00–24:00",
+    price:"",
+    phone:"18025365798",
+    lng:113.919860, lat:22.543300, approx:false,
+    desc:"古城第一家集撸猫、轰趴派对及清吧为一体的宠物主题体验馆，提供人猫互动＋轻食甜点＋轰趴聚会＋花园酒吧，含 Switch/PS5/街机/桌游/剧本杀。主理人骆骆于 2021 年底开业。",
+    extra:"🐱 店内猫只：约二十几只猫咪服务员，其中包含乖巧亲人的缅因猫等，猫咪数量多。",
+    tip:"📍 找店提示：南街拱门处有大猫雕像，往里面一直走即达春景街 56 号。",
+    photo:""
+  },
+  {
+    id:"P1", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（花色未详）",
+    name:"幽灵",
+    amapName:"HH DANCE 街舞工作室(if 工厂)",
+    tag:"HH DANCE 街舞工作室 / 常在古城与 if 工厂一带闲逛",
+    hours:"", price:"", phone:"",
+    lng:113.920920, lat:22.544680, approx:true,
+    desc:"南头古城人气很高的猫，外号「古城男明星」。主人小黑带它上班，很适应古城生活并喜欢出去遛街，偷溜出去迷路会被街坊送回或叫小黑去接。街舞社学员和喜欢它的人常带猫条零食，它甚至有自己的微信粉丝群。",
+    extra:"✨ 报道记其「治愈着附近的打工人 / if 工厂办公族们」（与同在 if 工厂一带的「元宝」为不同猫咪）。",
+    tip:"", photo:""
+  },
+  {
+    id:"P2", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（灰白双色）",
+    name:"小希",
+    amapName:"南头古城乐平街一带",
+    tag:"古城巷尾（2026 五大猫咪队长之一）",
+    hours:"", price:"", phone:"",
+    lng:113.921150, lat:22.543180, approx:true,
+    desc:"灰白双色猫、白鼻，2026「小可爱，再碰头」宠物友好季五位「猫咪队长」之一，作为古城知名店宠担任领队（活动推文：「在古城巷尾偶遇的『小希』」）。",
+    extra:"", tip:"📍 注：无固定门店，地图坐标为古城中心巷尾大致出没位置。",
+    photo:"cat-01", photoCap:"小希 —— 灰白双色猫、白鼻（2026 官微推文原图）"
+  },
+  {
+    id:"P3", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（橘白猫）",
+    name:"元宝",
+    amapName:"if 工厂",
+    tag:"if 工厂（2026 五大猫咪队长之一）",
+    hours:"", price:"", phone:"",
+    lng:113.921180, lat:22.544860, approx:false,
+    desc:"抱粉色郁金香的橘白猫，2026「小可爱，再碰头」宠物友好季五位「猫咪队长」之一，推文称「总在 if 工厂『监工』的『元宝』」。",
+    extra:"✨ 辨别提示：官网 2023 报道中「治愈了 if 工厂办公族们」的是「幽灵」，与「元宝」同在 if 工厂一带，需注意区分。",
+    tip:"",
+    photo:"cat-02", photoCap:"元宝 —— 抱粉色郁金香的橘白猫（2026 官微推文原图）"
+  },
+  {
+    id:"P4", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（纯黑猫）",
+    name:"大黑",
+    amapName:"南头古城南门一带",
+    tag:"南门一带（2026 五大猫咪队长之一）",
+    hours:"", price:"", phone:"",
+    lng:113.920450, lat:22.541820, approx:true,
+    desc:"纯黑猫、黄绿眼，2026「小可爱，再碰头」宠物友好季五位「猫咪队长」之一，在古城南门一带活动，被亲切称作「南门『安保大黑』」。",
+    extra:"", tip:"📍 注：无固定门店，地图坐标为南门一带大致活动位置。",
+    photo:"cat-03", photoCap:"大黑 —— 纯黑猫、黄绿眼（2026 官微推文原图）"
+  },
+  {
+    id:"P5", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（橘白猫）",
+    name:"布丁",
+    amapName:"南头古城中山东街一带",
+    tag:"东街门面（2026 五大猫咪队长之一）",
+    hours:"", price:"", phone:"",
+    lng:113.922350, lat:22.543350, approx:true,
+    desc:"项圈牌写有「布丁」的橘白猫，2026「小可爱，再碰头」宠物友好季五位「猫咪队长」之一，常驻古城东街店铺门面。",
+    extra:"", tip:"📍 注：无单一固定门店，地图坐标为中山东街门面大致位置。",
+    photo:"cat-04", photoCap:"布丁 —— 项圈牌写有「布丁」的橘白猫（2026 官微推文原图）"
+  },
+  {
+    id:"P6", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（橘白猫）",
+    name:"冰淇淋",
+    amapName:"南头古城春景街一带",
+    tag:"春景街街巷（2026 五大猫咪队长之一）",
+    hours:"", price:"", phone:"",
+    lng:113.919550, lat:22.543750, approx:true,
+    desc:"2026「小可爱，再碰头」宠物友好季五位「猫咪队长」之一，活动推文称作「春景街街巷精灵『冰淇淋』」，常在春景街一带的街巷活动。",
+    extra:"", tip:"📍 注：无固定门店，地图坐标为春景街街巷大致位置。",
+    photo:"cat-05", photoCap:"冰淇淋 —— 打哈欠的橘白猫（2026 官微推文原图）"
+  },
+  {
+    id:"P7", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫",
+    name:"小刘海",
+    amapName:"南头古城西集",
+    tag:"西集草丛",
+    hours:"", price:"", phone:"",
+    lng:113.919350, lat:22.543250, approx:true,
+    desc:"官网描述为「端坐在西集草丛里的『小刘海』」，常端坐在西集草丛里晒太阳、看人来人往，被官方文章列为古城街头巷尾的「小可爱」之一。",
+    extra:"", tip:"📍 注：无固定门店，地图坐标为西集草丛一带大致位置。",
+    photo:""
+  },
+  {
+    id:"P8", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"狗（流浪）",
+    name:"大黄",
+    amapName:"南头古城南门岗亭",
+    tag:"南门岗亭",
+    hours:"", price:"", phone:"",
+    lng:113.920780, lat:22.541550, approx:true,
+    desc:"古城里的流浪狗，常常在晚上陪伴着南门岗亭的保安值守，是南门夜晚最温暖的身影之一。",
+    extra:"", tip:"📍 注：常在晚间出现于南门岗亭附近，交互请保持温柔尊重。",
+    photo:""
+  },
+  {
+    id:"P9", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"狗",
+    name:"七月",
+    amapName:"南头古城西集（近春景街）",
+    tag:"跟随主人小刚（经营咖啡店），在古城内活动",
+    hours:"", price:"", phone:"",
+    lng:113.919950, lat:22.542950, approx:true,
+    desc:"小刚收养的狗，因被遗弃的经历起初敏感黏人；一年多来小刚每天带在身边做社会化训练，如今变得漂亮又有安全感。",
+    extra:"🔎 资料注记：官网英文报道中 MeToo Café 合伙人贾海的巨贵犬亦名「七月」，是否同一只需核实。地图坐标设为春景街咖啡店周边大概位置。",
+    tip:"", photo:""
+  },
+  {
+    id:"P10", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"猫（小奶猫）",
+    name:"黄金糕",
+    amapName:"B\"PETS(南头古城店)",
+    tag:"B\"PETS（跨界宠物品牌空间，中山南街）",
+    hours:"", price:"", phone:"",
+    lng:113.920520, lat:22.542380, approx:false,
+    desc:"在古城附近捡到的小奶猫，初次见面已能自由踱步在陌生人周围；被悉心照顾后成为 B\"PETS 团宠，甚至可以喝大家的水杯，摄影师常给它拍照。",
+    extra:"", tip:"📷 注：配图为南头古城官网「黄金糕」段落橘猫原文图。",
+    photo:"cat-06", photoCap:"橘猫（南头古城官网「黄金糕」段落配图）"
+  },
+  {
+    id:"P11", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"狗（马尔济斯）",
+    name:"豆包",
+    amapName:"南头古城中心街区",
+    tag:"跟随主人 Kelly 在古城内活动",
+    hours:"", price:"", phone:"",
+    lng:113.920750, lat:22.542850, approx:true,
+    desc:"马尔济斯犬，原主人觉得不够漂亮而不想养，被 Kelly 收养后精心照顾，如今变得十分漂亮亲人。",
+    extra:"", tip:"📍 注：无固定门店，地图坐标为古城中段大致活动位置。",
+    photo:"cat-07", photoCap:"马尔济斯「豆包」（南头古城官网原文配图）"
+  },
+  {
+    id:"P12", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 A", kind:"宠物蛇（白色玉米蛇）",
+    name:"拿铁",
+    amapName:"虫影神奇动物乐园(南头古城店)",
+    tag:"「虫影」店内（中山东街 42 号），由凛研带着在古城串门",
+    hours:"", price:"", phone:"",
+    lng:113.921520, lat:22.543620, approx:false,
+    desc:"凛研养的白色玉米蛇，平时在「虫影」店内，有时会由主人带着在古城串门。",
+    extra:"⚠️ 官方明确提示：「请勿模仿，需专业人士指导」。",
+    tip:"",
+    photo:"cat-08", photoCap:"凛研与白色玉米蛇「拿铁」在古城（南头古城官网原文配图）"
+  },
+  {
+    id:"P13", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 B", kind:"猫（三花）",
+    name:"三花猫店长",
+    amapName:"集福咖啡(南头古城店)",
+    tag:"集福咖啡（南头古城店）",
+    hours:"10:00–19:00", price:"人均 ¥46", phone:"",
+    lng:113.920278, lat:22.543485, approx:false,
+    desc:"Trip.com 游记称「推门即见可爱的三花猫店长」，店内时不时还能看到猫狗悠闲散步，人气很高。",
+    extra:"", tip:"", photo:""
+  },
+  {
+    id:"P14", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 B", kind:"猫",
+    name:"镇店猫",
+    amapName:"B+cafe&bar(南头古城店)",
+    tag:"B+ 咖啡 B+cafe&bar（中山东街 14 号 101）",
+    hours:"07:30–20:00", price:"人均 ¥35 左右", phone:"",
+    lng:113.922697, lat:22.543549, approx:false,
+    desc:"Trip.com 游记提到店内有一只可爱的镇店猫；如携带自家狗狗入店需多加留意安全礼仪。",
+    extra:"", tip:"", photo:""
+  },
+  {
+    id:"P15", eyebrow:"CITY NEIGHBORS / 古城萌宠 · 可信度 C", kind:"猫（橘白）",
+    name:"丁满",
+    amapName:"跳海Living(南头古城店)",
+    tag:"跳海 Living（南头古城店，朝阳南街 1 号 101）",
+    hours:"", price:"", phone:"",
+    lng:113.921820, lat:22.543380, approx:false,
+    desc:"住客点评多次提到的店猫「丁满」，橘白配色十分特别，旅店还设有猫咪动态分享群。「100 只猫」插画项目中也有一只「跑去了跳海 living 的房间」。",
+    extra:"", tip:"", photo:""
+  }
 ].map(p => ({ ...p, ...gcj02ToMap(p.lng, p.lat) }));
 
 // 4. 状态与界面挂载
@@ -903,7 +1099,7 @@ function renderExploreMap() {
   customSpotsList.forEach(cs => { if (!searchQuery || cs.name.toLowerCase().includes(searchQuery)) addExploreDot(layer, cs, true); });
 }
 
-// 8. 便民设施（透明底图标 + 3门1停车场含地铁）
+// 8. 便民设施（透明底猫猫图标 + 3门1停车场含地铁）
 function toggleFacility(type) {
   activeFacilities[type] = !activeFacilities[type];
   document.getElementById("btn-" + type).classList.toggle("active", activeFacilities[type]);
@@ -920,7 +1116,7 @@ function updateFacilityInfoCard(t, d) {
   if (!lastFacilityFocus) { card.classList.remove("show"); return; }
   const def = {
     gate:["古城出入口与停车场（3 门 1 停车场）","含东门、南门、南一门及南头古城停车场，均标有深圳地铁 12 号线 / 1 号线换乘接驳指引。"],
-    pet:["古城常驻萌宠（8只）","分布在小巷店门口的猫咪与狗狗邻居，点击地图上的透明图标查看档案。"],
+    pet:[`古城萌宠与主题空间（${pets.length} 处）`,"收录 2 家猫狗主题店及 15 位古城动物邻居（含 2026 五大猫咪队长），点击地图上的猫咪图标查看档案与照片。"],
     toilet:["公共卫生间（4处）","分布在南门、十字街、大家乐广场与西集，具体以现场标识为准。"],
     medical:["应急医疗急救点（2处）","南门游客中心（配AED）与中区红十字便民医疗站，点击地图图标查看详情。"]
   }[lastFacilityFocus];
@@ -934,7 +1130,7 @@ function renderFacilities() {
     n.onclick = e => { e.stopPropagation(); openSpotModal({ id:g.id, name:g.name, cat:"gate", groupLabel:g.isParking ? "PARKING / 古城停车场" : "GATE / 古城出入口", sub:g.isParking ? "自驾停车" : "主要出入口", amapName:g.name, addr:"南头古城周边出入口", hours:"全天开放", price:"", desc:g.desc, reason:"附近地铁接驳：" + g.metro, tip:"", lng:g.lng, lat:g.lat, x:g.x, y:g.y }); };
     layer.appendChild(n);
   });
-  if (activeFacilities.pet) pets.forEach(p => addFacIcon(layer, p, p.kind === "dog" ? "./assets/icon-pet-dog.png" : "./assets/icon-pet-cat.png", p.icon, () => openPetModal(p)));
+  if (activeFacilities.pet) pets.forEach(p => addFacIcon(layer, p, "./assets/icon-pet-cat.png", "🐱", () => openPetModal(p)));
   if (activeFacilities.toilet) facilities.filter(f => f.type === "toilet").forEach(f => addFacIcon(layer, f, "./assets/icon-toilet.png", "WC", () => { lastFacilityFocus = "toilet"; updateFacilityInfoCard(f.name, f.info); showToast(`${f.name}：${f.info}`); }));
   if (activeFacilities.medical) facilities.filter(f => f.type === "medical").forEach(f => addFacIcon(layer, f, "./assets/icon-medical.png", "✚", () => { lastFacilityFocus = "medical"; updateFacilityInfoCard(f.name, f.info); showToast(`${f.name}：${f.info}`); }));
 }
@@ -944,7 +1140,7 @@ function addFacIcon(layer, pt, src, fb, onClick) {
   n.onclick = e => { e.stopPropagation(); onClick(); }; layer.appendChild(n);
 }
 
-// 9. 居中大弹窗（最多 2 张图，有 2 张显示 2 张、有 1 张显示 1 张、无图不显示）
+// 9. 居中大弹窗（景点与萌宠）
 function openSpotModal(s) {
   currentSpot = s;
   document.getElementById("spotModalEyebrow").textContent = s.groupLabel || "SPOT / 古城地点";
@@ -997,9 +1193,47 @@ function toggleSpotSelection() {
   else { selected.add(currentSpot.id); showToast(`已加入路线：${currentSpot.name}`); }
   closeModal("spot-modal"); updateAll();
 }
+
 function openPetModal(p) {
-  document.getElementById("petModalTitle").textContent = `${p.name} · 小巷里的毛茸茸邻居`;
-  document.getElementById("petModalDesc").innerHTML = `<strong>萌宠资料</strong><br>出没区域：${p.tag}<br>性格特点：${p.desc}`;
+  document.getElementById("petModalEyebrow").textContent = p.eyebrow || "CITY NEIGHBORS / 古城萌宠";
+  document.getElementById("petModalTitle").textContent = p.kind === "门店" ? p.name : `${p.name} · ${p.kind}`;
+
+  const meta = document.getElementById("petModalMetaRow"); meta.innerHTML = "";
+  if (p.kind) meta.innerHTML += `<span class="spot-modal-subbadge">${p.kind === "门店" ? "宠物主题空间" : p.kind}</span>`;
+  if (p.tag) meta.innerHTML += `<span class="spot-meta-chip">出没 / 地址：${p.tag}</span>`;
+  if (p.hours) meta.innerHTML += `<span class="spot-meta-chip">营业：${p.hours}</span>`;
+  if (p.price) meta.innerHTML += `<span class="spot-meta-chip">${p.price}</span>`;
+  if (p.phone) meta.innerHTML += `<span class="spot-meta-chip">电话：${p.phone}</span>`;
+
+  document.getElementById("petModalDesc").textContent = p.desc || "";
+
+  const extraEl = document.getElementById("petModalExtra");
+  extraEl.style.display = p.extra ? "block" : "none";
+  if (p.extra) extraEl.textContent = p.extra;
+
+  const tipEl = document.getElementById("petModalTip");
+  tipEl.style.display = p.tip ? "block" : "none";
+  if (p.tip) tipEl.textContent = p.tip;
+
+  const link = document.getElementById("petModalAmapLink");
+  const gc = (p.lng && p.lat) ? { lng:p.lng, lat:p.lat } : mapToGcj02(p.x, p.y);
+  link.style.display = "inline-flex";
+  link.href = `https://uri.amap.com/marker?position=${gc.lng},${gc.lat}&name=${encodeURIComponent(p.amapName || p.name)}&callnative=1`;
+  link.textContent = p.approx ? "在高德地图中打开（大致出没位置） ↗" : "在高德地图中打开 ↗";
+
+  const photosEl = document.getElementById("petModalPhotos"); photosEl.innerHTML = "";
+  if (p.photo) {
+    const item = document.createElement("div"); item.className = "spot-photo-item";
+    const img = document.createElement("img"); img.alt = p.name;
+    const list = [`./photos/cat/${p.photo}.jpg`, `./photos/cat/${p.photo}.png`, `./photos/cat/${p.photo}.jpeg`];
+    let ti = 0; img.src = list[0];
+    img.onerror = function() { if (++ti < list.length) this.src = list[ti]; else item.remove(); };
+    item.appendChild(img);
+    item.insertAdjacentHTML("beforeend", `<div class="spot-photo-cap">${p.photoCap || p.name}</div>`);
+    photosEl.appendChild(item);
+  }
+
+  const panel = document.querySelector("#pet-modal .panel"); if (panel) panel.scrollTop = 0;
   openModal("pet-modal");
 }
 
@@ -1019,7 +1253,6 @@ function getPointGcj(s) {
 }
 
 function buildAmapMultiUrl(fullList) {
-  // 高德官方 multi-marker 接口支持最多 10 个点同时在地图展示，点击即可导航
   const pts = fullList.slice(0, 10).map((s, idx) => {
     const gc = getPointGcj(s);
     const label = `${s.cat === "start" ? "起" : s.cat === "end" ? "终" : idx + 1}.${s.amapName || s.name}`.replace(/[|,&]/g, " ");
